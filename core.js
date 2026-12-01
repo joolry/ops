@@ -16208,44 +16208,50 @@ function _submitMark(rowId, needPhoto) {
   _vStoreCheck(true); // soft refresh
 }
 
+function _scSwitch(store) {
+  window._scActiveStore = store;
+  var tasks = _scCache.tasks || [];
+  var userStores = _getUserStores();
+  var selectedDate = _scCache.date || _today();
+  _renderStoreUI({}, tasks, userStores, selectedDate);
+}
+
 function _renderStoreUI(scores, tasks, userStores, selectedDate) {
   selectedDate = selectedDate || _today();
   var cont = document.getElementById('content');
+  if (!cont) return;
   var active = window._scActiveStore || userStores[0] || 'Bandra';
 
   var html = '<div style="display:flex;gap:8px;align-items:center;margin-bottom:16px;flex-wrap:wrap">' +
     '<input type="date" id="scDate" value="' + selectedDate + '" onchange="_vStoreCheck(true, this.value)" style="padding:8px;border-radius:8px;border:1px solid #e2e8f0">' +
     '<select id="scStatusFilter" onchange="_applyScFilters()" style="padding:8px;border-radius:8px;border:1px solid #e2e8f0">' +
-    '<option value="All">All Status</option><option value="Done">Done</option><option value="Pending">Pending</option>' +
+      '<option value="All">All Status</option><option value="Done">Done</option><option value="Pending">Pending</option>' +
     '</select>' +
     '<select id="scPhotoFilter" onchange="_applyScFilters()" style="padding:8px;border-radius:8px;border:1px solid #e2e8f0">' +
-    '<option value="All">All Photos</option><option value="Yes">Photo Required</option><option value="No">No Photo</option>' +
+      '<option value="All">All Photos</option><option value="Yes">Photo Required</option><option value="No">No Photo</option>' +
     '</select>' +
-    '</div>';
+  '</div>';
 
   html += '<div style="display:flex;gap:8px;margin-bottom:16px;overflow-x:auto">';
   userStores.forEach(function (s) {
     var isAct = s === active;
-    html += '<button onclick="_scSwitch(\'' + s + '\')" style="padding:8px 16px;border-radius:20px;border:none;font-weight:600;' +
+    html += '<button onclick="_scSwitch(\'' + s + '\')" style="padding:8px 16px;border-radius:20px;border:none;font-weight:600;cursor:pointer;' +
       (isAct ? 'background:#0f172a;color:#fff' : 'background:#f1f5f9;color:#475569') + '">' + s + '</button>';
   });
   html += '</div>';
 
-  var sc = scores[active] || { pct: 0, done: 0, total: 0, scorePct: 0 };
-  var storeTasks = tasks.filter(function (t) { return String(t.Store) === active; });
+  var storeTasks = (tasks || []).filter(function (t) { return String(t.Store || t.store) === active; });
 
   html += '<div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)">' +
     '<div style="padding:20px;border-bottom:1px solid #f1f5f9">' +
-    '<div style="font-size:14px;font-weight:700">' + active + ' · ' + selectedDate + '</div>' +
-    '<div style="font-size:36px;font-weight:800;margin:8px 0">' + (sc.pct || 0) + '%</div>' +
-    '<div style="font-size:13px;color:#64748b">' + (sc.done || 0) + '/' + (sc.total || 0) + ' completed</div>' +
+      '<div style="font-size:14px;font-weight:700">' + active + ' · ' + selectedDate + '</div>' +
+      '<div style="font-size:36px;font-weight:800;margin:8px 0">' + (storeTasks.filter(function(t){return String(t.Status)==='Done';}).length) + '/' + storeTasks.length + '</div>' +
     '</div>' +
     '<div id="scList">' + _renderStoreTasks(storeTasks) + '</div>' +
-    '</div>';
+  '</div>';
 
   cont.innerHTML = html;
 }
-
 
 
 function _exportDeleg() {
@@ -16330,12 +16336,3 @@ function _applyScFilters() {
   var list = document.getElementById('scList');
   if (list) list.innerHTML = _renderStoreTasks(storeTasks);
 }
-function _scSwitch(store) {
-  window._scActiveStore = store;
-  if (_scCache.tasks) {
-    _renderStoreUI(_scCache.scores, _scCache.tasks, _getUserStores(), _scCache.date);
-  } else {
-    _vStoreCheck(true);
-  }
-}
-
