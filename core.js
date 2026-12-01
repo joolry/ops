@@ -16082,21 +16082,19 @@ function _vStoreCheck(force, dateOverride) {
   var selectedDate = dateOverride || (document.getElementById('scDate') || {}).value || _today();
   var userStores = _getUserStores();
 
-  if (!force && _scCache.tasks && _scCache.date === selectedDate && (Date.now() - _scCache.ts < 15000)) {
-    _renderStoreUI(_scCache.scores, _scCache.tasks, userStores, selectedDate);
+  // Try snapshot first
+  if (window._SNAP && _SNAP.storeChecklist && !force) {
+    var tasks = _SNAP.storeChecklist.filter(function (t) {
+      return t.date === selectedDate && userStores.indexOf(t.store) > -1;
+    });
+    _renderStoreUI({}, tasks, userStores, selectedDate);
     return;
   }
 
   cont.innerHTML = '<div style="padding:40px;text-align:center;color:#64748b">Loading...</div>';
-
-  _gas('getStoreScores', [selectedDate, selectedDate], function (scoreRes) {
-    var scores = (scoreRes && scoreRes.scores) || {};
-    _gas('getStoreChecklist', [selectedDate, 'All'], function (res) {
-      var tasks = (res && res.tasks) || [];
-      tasks = tasks.filter(function (t) { return userStores.indexOf(String(t.Store)) > -1; });
-      _scCache = { scores: scores, tasks: tasks, date: selectedDate, ts: Date.now() };
-      _renderStoreUI(scores, tasks, userStores, selectedDate);
-    });
+  _gas('getStoreChecklist', [selectedDate, 'All'], function (res) {
+    var tasks = (res && res.tasks) || [];
+    _renderStoreUI({}, tasks, userStores, selectedDate);
   });
 }
 
