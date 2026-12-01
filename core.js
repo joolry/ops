@@ -16085,13 +16085,19 @@ function _vStoreCheck(force, dateOverride) {
   cont.innerHTML = '<div style="padding:40px;text-align:center;color:#64748b">Loading...</div>';
 
   _gas('getStoreChecklist', [selectedDate, 'All'], function (res) {
-    var tasks = (res && res.tasks) || [];
-    _scCache = { tasks: tasks, date: selectedDate, ts: Date.now() };
-    _renderStoreUI({}, tasks, userStores, selectedDate);
+    try {
+      var tasks = (res && res.tasks) || [];
+      console.log('Tasks received:', tasks.length);
+      _scCache = { tasks: tasks, date: selectedDate, ts: Date.now() };
+      _renderStoreUI({}, tasks, userStores, selectedDate);
+    } catch (e) {
+      console.error('Render error:', e);
+      cont.innerHTML = '<div style="padding:40px;color:#ef4444">Render error: ' + e.message + '</div>';
+    }
   }, function (err) {
+    console.error('GAS error:', err);
     cont.innerHTML = '<div style="padding:40px;text-align:center;color:#ef4444">' +
       'Failed to load. <button class="btn btn-sm" onclick="_vStoreCheck(true)">Retry</button></div>';
-    console.error(err);
   });
 }
 
