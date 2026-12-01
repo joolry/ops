@@ -15954,52 +15954,41 @@ function _renderStoreTasks(tasks) {
     h = h % 12 || 12;
     return h + ':' + (p[1] || '00') + ' ' + ap;
   }
-  if (t['Assigned To'] || t.assignedTo) {
-    lines += '<div style="font-size:12px;color:#6366f1;margin-top:3px">Assigned: ' + _esc(t['Assigned To'] || t.assignedTo) + '</div>';
-  }
 
-  return tasks.map(function (t) {
-    var done = String(t.Status || t.status || '') === 'Done';
-    var planned = fmt(t.Deadline || t.deadline);
-    var completedAt = t['Completed At'] || t.completedAt || '';
+  return tasks.map(function (task) {
+    var done = String(task.Status || task.status || '') === 'Done';
+    var planned = fmt(task.Deadline || task.deadline);
+    var completedAt = task['Completed At'] || task.completedAt || '';
     var actualRaw = completedAt ? String(completedAt).slice(11, 16) : '';
     var actual = actualRaw ? fmt(actualRaw) : '';
-    var photo = t['Photo_URL'] || t['Photo URL'] || t.photoUrl || '';
-    var remark = t['Remark'] || t.remark || '';
-    var byName = t['Completed By Name'] || t.completedByName || '';
+    var photo = task['Photo_URL'] || task['Photo URL'] || task.photoUrl || '';
+    var remark = task['Remark'] || task.remark || '';
+    var byName = task['Completed By Name'] || task.completedByName || '';
+    var assigned = task['Assigned To'] || '';
 
     var lines = '';
-    lines += '<div style="font-size:13px;color:#475569;margin-top:4px">Store: ' + _esc(t.Store || t.store || '') + ' · Planned: ' + planned + '</div>';
+    lines += '<div style="font-size:13px;color:#475569;margin-top:4px">Store: ' + _esc(task.Store || task.store || '') + ' · Planned: ' + planned + '</div>';
+    if (assigned) lines += '<div style="font-size:12px;color:#6366f1;margin-top:3px">Assigned: ' + _esc(assigned) + '</div>';
 
     if (done) {
       lines += '<div style="font-size:13px;color:#10b981;margin-top:4px">Done by: ✓ ' + _esc(byName) + '</div>';
       if (actual) lines += '<div style="font-size:12px;color:#334155;margin-top:3px">Actual: ' + actual + '</div>';
       if (remark) lines += '<div style="font-size:12px;color:#64748b;margin-top:3px;font-style:italic">Remark: ' + _esc(remark) + '</div>';
-      if (actualRaw && t.Deadline && t.Deadline !== 'As needed') {
-        var pm = (parseInt(String(t.Deadline).split(':')[0]) || 0) * 60 + (parseInt(String(t.Deadline).split(':')[1]) || 0);
-        var am = (parseInt(actualRaw.split(':')[0]) || 0) * 60 + (parseInt(actualRaw.split(':')[1]) || 0);
-        var diff = am - pm;
-        if (diff > 0) {
-          lines += '<div style="font-size:12px;color:#ef4444;margin-top:2px">Delay: ' + Math.floor(diff / 60) + 'h ' + (diff % 60) + 'm</div>';
-        } else {
-          lines += '<div style="font-size:12px;color:#10b981;margin-top:2px">On time</div>';
-        }
-      }
     }
 
     return '<div style="padding:14px 16px;border-bottom:1px solid #f1f5f9">' +
       '<div style="display:flex;gap:12px;align-items:flex-start">' +
-      '<div style="flex:1">' +
-      '<div style="font-weight:600;font-size:15px">' + _esc(t.Task || t.task || '') + '</div>' +
-      lines +
+        '<div style="flex:1">' +
+          '<div style="font-weight:600;font-size:15px">' + _esc(task.Task || task.task || '') + '</div>' +
+          lines +
+        '</div>' +
+        '<div>' +
+          (done
+            ? (photo ? '<a href="' + photo + '" target="_blank" class="btn btn-sm btn-outline">View Photo</a>' : '<span style="background:#dcfce7;color:#166534;padding:4px 10px;border-radius:12px;font-size:12px">Done</span>')
+            : '<button class="btn btn-sm btn-primary" onclick="_openMarkModal(\'' + _esc(task['Row ID'] || task.rowId) + '\',\'' + _esc(task['Photo Required'] || 'No') + '\')">Done</button>') +
+        '</div>' +
       '</div>' +
-      '<div>' +
-      (done
-        ? (photo ? '<a href="' + photo + '" target="_blank" class="btn btn-sm btn-outline">View Photo</a>' : '<span style="background:#dcfce7;color:#166534;padding:4px 10px;border-radius:12px;font-size:12px">Done</span>')
-        : '<button class="btn btn-sm btn-primary" onclick="_openMarkModal(\'' + _esc(t['Row ID'] || t.rowId) + '\',\'' + _esc(t['Photo Required'] || 'No') + '\')">Done</button>') +
-      '</div>' +
-      '</div>' +
-      '</div>';
+    '</div>';
   }).join('');
 }
 
