@@ -16082,19 +16082,16 @@ function _vStoreCheck(force, dateOverride) {
   var selectedDate = dateOverride || (document.getElementById('scDate') || {}).value || _today();
   var userStores = _getUserStores();
 
-  // Try snapshot first
-  if (window._SNAP && _SNAP.storeChecklist && !force) {
-    var tasks = _SNAP.storeChecklist.filter(function (t) {
-      return t.date === selectedDate && userStores.indexOf(t.store) > -1;
-    });
-    _renderStoreUI({}, tasks, userStores, selectedDate);
-    return;
-  }
-
   cont.innerHTML = '<div style="padding:40px;text-align:center;color:#64748b">Loading...</div>';
+
   _gas('getStoreChecklist', [selectedDate, 'All'], function (res) {
     var tasks = (res && res.tasks) || [];
+    _scCache = { tasks: tasks, date: selectedDate, ts: Date.now() };
     _renderStoreUI({}, tasks, userStores, selectedDate);
+  }, function (err) {
+    cont.innerHTML = '<div style="padding:40px;text-align:center;color:#ef4444">' +
+      'Failed to load. <button class="btn btn-sm" onclick="_vStoreCheck(true)">Retry</button></div>';
+    console.error(err);
   });
 }
 
