@@ -15993,7 +15993,6 @@ function _renderStoreTasks(tasks) {
 }
 
 
-
 function _loadStoreAnalytics() {
   var from = document.getElementById('saFrom').value;
   var to = document.getElementById('saTo').value;
@@ -16013,7 +16012,7 @@ function _loadStoreAnalytics() {
         '<div style="font-size:36px;font-weight:800;margin:8px 0">' + sc.pct + '%</div>' +
         '<div style="font-size:13px;color:#64748b">' + sc.done + '/' + sc.total + ' completed</div>' +
         '<div style="font-size:13px;color:#64748b">Score: ' + sc.scorePct + '%</div>' +
-        '<div style="font-size:12px;color:#64748b;margin-top:6px">On-time: ' + (sc.onTimePct || 0) + '% · Photo: ' + (sc.photoPct || 0) + '%</div>' +
+        '<div style="font-size:13px;color:#64748b">On-time: ' + (sc.onTimePct || 0) + '% · Photo: ' + (sc.photoPct || 0) + '%</div>' +
         '</div>';
     });
     html += '</div>';
@@ -16029,23 +16028,38 @@ function _loadStoreAnalytics() {
 
       html += '<div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08)">';
       html += '<div style="padding:16px 20px;border-bottom:1px solid #f1f5f9;font-weight:700">Day-wise Details</div>';
-      html += '<div style="max-height:500px;overflow:auto">';
+      html += '<div style="max-height:600px;overflow:auto">';
 
       Object.keys(byDate).sort().reverse().forEach(function (d) {
         var dayTasks = byDate[d];
         var done = dayTasks.filter(function (t) { return String(t.Status) === 'Done'; }).length;
-        var withPhoto = dayTasks.filter(function (t) { return t['Photo_URL'] || t['Photo URL']; }).length;
+        var photoCount = dayTasks.filter(function (t) { return t['Photo_URL'] || t['Photo URL']; }).length;
         html += '<div style="padding:12px 20px;border-bottom:1px solid #f8fafc">' +
-          '<div style="font-weight:600">' + d + ' <span style="color:#64748b;font-weight:400">(' + done + '/' + dayTasks.length + ' · ' + withPhoto + ' photos)</span></div>';
-        dayTasks.slice(0, 8).forEach(function (t) {
-          var photoLink = t['Photo_URL'] || t['Photo URL'] || '';
+          '<div style="font-weight:600">' + d + ' <span style="color:#64748b;font-weight:400">(' + done + '/' + dayTasks.length + ' · ' + photoCount + ' photos)</span></div>';
+
+        dayTasks.slice(0, 5).forEach(function (t) {
+          var photo = t['Photo_URL'] || t['Photo URL'] || '';
           html += '<div style="font-size:13px;color:#475569;margin-left:8px;margin-top:4px">' +
             _esc(t.Store) + ' · ' + _esc(t.Task) + ' · ' + (String(t.Status) === 'Done' ? '✓' : '○') +
             (t['Completed By Name'] ? ' by ' + _esc(t['Completed By Name']) : '') +
-            (photoLink ? ' · <a href="' + photoLink + '" target="_blank" style="color:#3b82f6">Photo</a>' : '') +
+            (photo ? ' · <a href="' + photo + '" target="_blank" style="color:#3b82f6">Photo</a>' : '') +
             '</div>';
         });
-        if (dayTasks.length > 8) html += '<div style="font-size:12px;color:#94a3b8;margin-left:8px">+' + (dayTasks.length - 8) + ' more</div>';
+
+        if (dayTasks.length > 5) {
+          var moreId = 'more_' + d.replace(/[^0-9]/g, '');
+          html += '<div style="font-size:12px;color:#3b82f6;margin-left:8px;cursor:pointer;font-weight:600;margin-top:4px" onclick="document.getElementById(\'' + moreId + '\').style.display=\'block\';this.style.display=\'none\'">+' + (dayTasks.length - 5) + ' more</div>';
+          html += '<div id="' + moreId + '" style="display:none">';
+          dayTasks.slice(5).forEach(function (t) {
+            var photo = t['Photo_URL'] || t['Photo URL'] || '';
+            html += '<div style="font-size:13px;color:#475569;margin-left:8px;margin-top:4px">' +
+              _esc(t.Store) + ' · ' + _esc(t.Task) + ' · ' + (String(t.Status) === 'Done' ? '✓' : '○') +
+              (t['Completed By Name'] ? ' by ' + _esc(t['Completed By Name']) : '') +
+              (photo ? ' · <a href="' + photo + '" target="_blank" style="color:#3b82f6">Photo</a>' : '') +
+              '</div>';
+          });
+          html += '</div>';
+        }
         html += '</div>';
       });
 
@@ -16058,6 +16072,7 @@ function _loadStoreAnalytics() {
     box.innerHTML = '<div style="color:#ef4444;padding:20px">Error: ' + (e.message || 'Failed') + '</div>';
   });
 }
+
 
 function _getUserStores() {
   var s = String(_U.Store || _U.store || '').trim();
