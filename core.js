@@ -16208,13 +16208,6 @@ function _submitMark(rowId, needPhoto) {
   _vStoreCheck(true); // soft refresh
 }
 
-function _scSwitch(store) {
-  window._scActiveStore = store;
-  var tasks = _scCache.tasks || [];
-  var userStores = _getUserStores();
-  var selectedDate = _scCache.date || _today();
-  _renderStoreUI({}, tasks, userStores, selectedDate);
-}
 
 function _renderStoreUI(scores, tasks, userStores, selectedDate) {
   selectedDate = selectedDate || _today();
@@ -16230,6 +16223,9 @@ function _renderStoreUI(scores, tasks, userStores, selectedDate) {
     '<select id="scPhotoFilter" onchange="_applyScFilters()" style="padding:8px;border-radius:8px;border:1px solid #e2e8f0">' +
       '<option value="All">All Photos</option><option value="Yes">Photo Required</option><option value="No">No Photo</option>' +
     '</select>' +
+    '<select id="scStaffFilter" onchange="_applyScFilters()" style="padding:8px;border-radius:8px;border:1px solid #e2e8f0">' +
+      '<option value="All">All Staff</option>' + _getStaffOptions() +
+    '</select>' +
   '</div>';
 
   html += '<div style="display:flex;gap:8px;margin-bottom:16px;overflow-x:auto">';
@@ -16241,11 +16237,12 @@ function _renderStoreUI(scores, tasks, userStores, selectedDate) {
   html += '</div>';
 
   var storeTasks = (tasks || []).filter(function (t) { return String(t.Store || t.store) === active; });
+  var doneCount = storeTasks.filter(function (t) { return String(t.Status) === 'Done'; }).length;
 
   html += '<div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)">' +
     '<div style="padding:20px;border-bottom:1px solid #f1f5f9">' +
       '<div style="font-size:14px;font-weight:700">' + active + ' · ' + selectedDate + '</div>' +
-      '<div style="font-size:36px;font-weight:800;margin:8px 0">' + (storeTasks.filter(function(t){return String(t.Status)==='Done';}).length) + '/' + storeTasks.length + '</div>' +
+      '<div style="font-size:36px;font-weight:800;margin:8px 0">' + doneCount + '/' + storeTasks.length + '</div>' +
     '</div>' +
     '<div id="scList">' + _renderStoreTasks(storeTasks) + '</div>' +
   '</div>';
@@ -16253,6 +16250,47 @@ function _renderStoreUI(scores, tasks, userStores, selectedDate) {
   cont.innerHTML = html;
 }
 
+function _getStaffOptions() {
+  var names = {};
+  (_scCache.tasks || []).forEach(function (t) {
+    var n = (t['Completed By Name'] || '') + ',' + (t['Assigned To'] || '');
+    n.split(',').forEach(function (x) {
+      var name = x.trim();
+      if (name) names[name] = 1;
+    });
+  });
+  return Object.keys(names).sort().map(function (n) {
+    return '<option value="' + _esc(n) + '">' + _esc(n) + '</option>';
+  }).join('');
+}
+
+function _applyScFilters() {
+  var status = (document.getElementById('scStatusFilter') || {}).value || 'All';
+  var photo = (document.getElementById('scPhotoFilter') || {}).value || 'All';
+  var staff = (document.getElementById('scStaffFilter') || {}).value || 'All';
+  var tasks = (_scCache.tasks || []).filter(function (t) {
+    if (status !== 'All' && String(t.Status) !== status) return false;
+    if (photo !== 'All' && String(t['Photo Required'] || 'No') !== photo) return false;
+    if (staff !== 'All') {
+      var assigned = String(t['Assigned To'] || '');
+      var doneBy = String(t['Completed By Name'] || '');
+      if (assigned.indexOf(staff) === -1 && doneBy.indexOf(staff) === -1) return false;
+    }
+    return true;
+  });
+  var active = window._scActiveStore || _getUserStores()[0];
+  var storeTasks = tasks.filter(function (t) { return String(t.Store || t.store) === active; });
+  var list = document.getElementById('scList');
+  if (list) list.innerHTML = _renderStoreTasks(storeTasks);
+}
+
+function _scSwitch(store) {
+  window._scActiveStore = store;
+  var tasks = _scCache.tasks || [];
+  var userStores = _getUserStores();
+  var selectedDate = _scCache.date || _today();
+  _renderStoreUI({}, tasks, userStores, selectedDate);
+}
 
 function _exportDeleg() {
   var st = (document.getElementById('dallSt') || {}).value || 'All';
@@ -16323,16 +16361,3 @@ function _exportDeleg() {
   });
 }
 
-function _applyScFilters() {
-  var status = (document.getElementById('scStatusFilter') || {}).value || 'All';
-  var photo = (document.getElementById('scPhotoFilter') || {}).value || 'All';
-  var tasks = (_scCache.tasks || []).filter(function (t) {
-    if (status !== 'All' && String(t.Status) !== status) return false;
-    if (photo !== 'All' && String(t['Photo Required'] || 'No') !== photo) return false;
-    return true;
-  });
-  var active = window._scActiveStore || _getUserStores()[0];
-  var storeTasks = tasks.filter(function (t) { return String(t.Store) === active; });
-  var list = document.getElementById('scList');
-  if (list) list.innerHTML = _renderStoreTasks(storeTasks);
-}
