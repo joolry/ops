@@ -16085,24 +16085,27 @@ function _vStoreCheck(force, dateOverride) {
   if (!cont) return;
   var selectedDate = dateOverride || (document.getElementById('scDate') || {}).value || _today();
   var userStores = _getUserStores();
-  var cacheKey = selectedDate;
 
-  // Instant paint from cache
-  if (!force && _scCache.tasks && _scCache.date === selectedDate) {
-    _renderStoreUI({}, _scCache.tasks, userStores, selectedDate);
-  } else {
-    cont.innerHTML = '<div style="padding:40px;text-align:center;color:#64748b">Loading...</div>';
+  // Try from snapshot first (instant)
+  var snapTasks = [];
+  if (window._SNAP && _SNAP.storeChecklist) {
+    snapTasks = _SNAP.storeChecklist.filter(function (t) {
+      return t.date === selectedDate && userStores.indexOf(t.store) > -1;
+    });
   }
 
-  // Always fetch fresh in background
+  if (snapTasks.length && !force) {
+    _scCache = { tasks: snapTasks, date: selectedDate, ts: Date.now() };
+    _renderStoreUI({}, snapTasks, userStores, selectedDate);
+    return;
+  }
+
+  // Fallback to GAS
+  cont.innerHTML = '<div style="padding:40px;text-align:center;color:#64748b">Loading...</div>';
   _gas('getStoreChecklist', [selectedDate, 'All'], function (res) {
     var tasks = (res && res.tasks) || [];
     _scCache = { tasks: tasks, date: selectedDate, ts: Date.now() };
     _renderStoreUI({}, tasks, userStores, selectedDate);
-  }, function () {
-    if (!(_scCache.tasks && _scCache.date === selectedDate)) {
-      cont.innerHTML = '<div style="padding:40px;color:#ef4444">Failed to load. <button class="btn btn-sm" onclick="_vStoreCheck(true)">Retry</button></div>';
-    }
   });
 }
 
