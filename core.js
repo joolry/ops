@@ -16085,23 +16085,24 @@ function _vStoreCheck(force, dateOverride) {
   if (!cont) return;
   var selectedDate = dateOverride || (document.getElementById('scDate') || {}).value || _today();
   var userStores = _getUserStores();
+  var cacheKey = selectedDate;
 
-  cont.innerHTML = '<div style="padding:40px;text-align:center;color:#64748b">Loading...</div>';
+  // Instant paint from cache
+  if (!force && _scCache.tasks && _scCache.date === selectedDate) {
+    _renderStoreUI({}, _scCache.tasks, userStores, selectedDate);
+  } else {
+    cont.innerHTML = '<div style="padding:40px;text-align:center;color:#64748b">Loading...</div>';
+  }
 
+  // Always fetch fresh in background
   _gas('getStoreChecklist', [selectedDate, 'All'], function (res) {
-    try {
-      var tasks = (res && res.tasks) || [];
-      console.log('Tasks received:', tasks.length);
-      _scCache = { tasks: tasks, date: selectedDate, ts: Date.now() };
-      _renderStoreUI({}, tasks, userStores, selectedDate);
-    } catch (e) {
-      console.error('Render error:', e);
-      cont.innerHTML = '<div style="padding:40px;color:#ef4444">Render error: ' + e.message + '</div>';
+    var tasks = (res && res.tasks) || [];
+    _scCache = { tasks: tasks, date: selectedDate, ts: Date.now() };
+    _renderStoreUI({}, tasks, userStores, selectedDate);
+  }, function () {
+    if (!(_scCache.tasks && _scCache.date === selectedDate)) {
+      cont.innerHTML = '<div style="padding:40px;color:#ef4444">Failed to load. <button class="btn btn-sm" onclick="_vStoreCheck(true)">Retry</button></div>';
     }
-  }, function (err) {
-    console.error('GAS error:', err);
-    cont.innerHTML = '<div style="padding:40px;text-align:center;color:#ef4444">' +
-      'Failed to load. <button class="btn btn-sm" onclick="_vStoreCheck(true)">Retry</button></div>';
   });
 }
 
