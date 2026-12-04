@@ -15567,7 +15567,16 @@ function _mobAnimate() {
 })();
 
 // ── Bottom nav: routing ──────────────────────────────────────────────
-var _mbnRoutes = { home: 'dash', check: 'check', attend: 'attend', deleg: 'deleg', profile: 'profile', leave: 'leave' };
+// var _mbnRoutes = { 
+//   home: 'dash', 
+//   check: 'check', 
+//   attend: 'attend', 
+//   deleg: 'deleg', 
+//   profile: 'profile', 
+//   leave: 'leave',
+//   storecheck: 'storecheck'   // ← add this
+// };
+
 function _mbNav(key) {
   try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { }
   _closeSb();
@@ -15576,7 +15585,7 @@ function _mbNav(key) {
 }
 function _vib(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 12); } catch (e) { } }
 function _updateMobNav(activeKey) {
-  var keyMap = { dash: 'home', check: 'check', attend: 'attend', leave: 'attend', deleg: 'deleg', profile: 'profile', feed: 'home', holcal: 'home' };
+  var keyMap = { dash: 'home', check: 'check', attend: 'attend', leave: 'attend', deleg: 'deleg', profile: 'profile', feed: 'home', holcal: 'home', storecheck: 'storecheck' };
   var mapped = keyMap[activeKey] || activeKey;
   document.querySelectorAll('.mob-nav-item').forEach(function (el) {
     el.classList.remove('active');
@@ -15747,13 +15756,14 @@ window.onerror = function (msg, src, line, col, err) {
 };
 
 
-var _mbnRoutes = {
-  home: 'dash',
-  check: 'check',
-  attend: 'attend',
-  deleg: 'deleg',
+var _mbnRoutes = { 
+  home: 'dash', 
+  check: 'check', 
+  attend: 'attend', 
+  deleg: 'deleg', 
+  profile: 'profile', 
   leave: 'leave',
-  profile: 'profile'   // still works if called from elsewhere
+  storecheck: 'storecheck'   // ← add this
 };
 
 function _updateMobNav(activeKey) {
@@ -15763,7 +15773,8 @@ function _updateMobNav(activeKey) {
     attend: 'attend',
     leave: 'leave',
     deleg: 'deleg',
-    profile: 'profile'
+    profile: 'profile',
+    storecheck: 'storecheck'
   };
   var mapped = keyMap[activeKey] || activeKey;
   document.querySelectorAll('.mob-nav-item').forEach(function (el) {
