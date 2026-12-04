@@ -16097,10 +16097,10 @@ function _vStoreCheck(force, dateOverride) {
   var selectedDate = dateOverride || (document.getElementById('scDate') || {}).value || _today();
   var userStores = _getUserStores();
 
-  // Instant from local cache
-  if (!force && _scCache.tasks && _scCache.date === selectedDate) {
-    _renderStoreUI({}, _scCache.tasks, userStores, selectedDate);
-  } else {
+  var hasContent = !!document.getElementById('scList');
+
+  // Agar already content hai to Loading mat dikhao
+  if (!hasContent) {
     cont.innerHTML = '<div style="padding:40px;text-align:center;color:#64748b">Loading...</div>';
   }
 
@@ -16109,7 +16109,7 @@ function _vStoreCheck(force, dateOverride) {
     _scCache = { tasks: tasks, date: selectedDate, ts: Date.now() };
     _renderStoreUI({}, tasks, userStores, selectedDate);
   }, function () {
-    if (!(_scCache.tasks && _scCache.date === selectedDate)) {
+    if (!hasContent) {
       cont.innerHTML = '<div style="padding:40px;color:#ef4444">Failed. <button class="btn btn-sm" onclick="_vStoreCheck(true)">Retry</button></div>';
     }
   });
@@ -16229,8 +16229,12 @@ function _submitMark(rowId, needPhoto) {
     _vStoreCheck(true);
   });
 
-  _scCache.ts = 0;
-  _vStoreCheck(true); // soft refresh
+  // _scCache.ts = 0;
+  // _vStoreCheck(true); // soft refresh
+
+  // Soft refresh — Loading nahi dikhega
+_scCache.ts = 0;
+setTimeout(function () { _vStoreCheck(true); }, 300);
 }
 
 
