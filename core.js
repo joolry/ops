@@ -16253,32 +16253,40 @@ function _renderStoreUI(scores, tasks, userStores, selectedDate) {
   //   '</select>' +
   // '</div>';
 
-var html = '<div style="margin-bottom:16px;padding:0 2px">' +
-  // Date
-  '<input type="date" id="scDate" value="' + selectedDate + '" onchange="_vStoreCheck(true, this.value)" ' +
-  'style="width:100%;padding:10px 14px;border-radius:12px;border:1.5px solid #e2e8f0;font-size:15px;background:#fff;margin-bottom:10px;box-sizing:border-box">' +
+var html = '<div class="fbar" style="background:var(--sur2);border:1px solid var(--bdr);border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">' +
 
-  // Status + Photo in one row
-  '<div style="display:flex;gap:8px;margin-bottom:10px">' +
-    '<select id="scStatusFilter" onchange="_applyScFilters()" ' +
-    'style="flex:1;padding:10px 12px;border-radius:12px;border:1.5px solid #e2e8f0;font-size:14px;background:#fff;min-width:0">' +
-      '<option value="All">All Status</option>' +
-      '<option value="Done">Done</option>' +
-      '<option value="Pending">Pending</option>' +
-    '</select>' +
-    '<select id="scPhotoFilter" onchange="_applyScFilters()" ' +
-    'style="flex:1;padding:10px 12px;border-radius:12px;border:1.5px solid #e2e8f0;font-size:14px;background:#fff;min-width:0">' +
-      '<option value="All">All Photos</option>' +
-      '<option value="Yes">Photo Required</option>' +
-      '<option value="No">No Photo</option>' +
+  // Date
+  '<div style="display:flex;align-items:center;gap:6px">' +
+    '<span style="font-size:10px;font-weight:800;color:var(--tx3);text-transform:uppercase;white-space:nowrap">Date</span>' +
+    '<input type="date" id="scDate" value="' + selectedDate + '" onchange="_vStoreCheck(true, this.value)" class="ana-sel" style="min-width:130px">' +
+  '</div>' +
+
+  '<div style="width:1px;height:28px;background:var(--bdr);flex-shrink:0"></div>' +
+
+  // Status
+  '<div style="display:flex;align-items:center;gap:6px">' +
+    '<span style="font-size:10px;font-weight:800;color:var(--tx3);text-transform:uppercase;white-space:nowrap">Status</span>' +
+    '<select id="scStatusFilter" class="ana-sel" onchange="_applyScFilters()" style="min-width:110px">' +
+      '<option value="All">All</option><option>Done</option><option>Pending</option>' +
     '</select>' +
   '</div>' +
 
-  // Staff full width
-  '<select id="scStaffFilter" onchange="_applyScFilters()" ' +
-  'style="width:100%;padding:10px 14px;border-radius:12px;border:1.5px solid #e2e8f0;font-size:14px;background:#fff;box-sizing:border-box">' +
-    '<option value="All">All Staff</option>' + _getStaffOptions() +
-  '</select>' +
+  // Photo
+  '<div style="display:flex;align-items:center;gap:6px">' +
+    '<span style="font-size:10px;font-weight:800;color:var(--tx3);text-transform:uppercase;white-space:nowrap">Photo</span>' +
+    '<select id="scPhotoFilter" class="ana-sel" onchange="_applyScFilters()" style="min-width:120px">' +
+      '<option value="All">All</option><option value="Yes">Required</option><option value="No">Not Required</option>' +
+    '</select>' +
+  '</div>' +
+
+  // Staff
+  '<div style="display:flex;align-items:center;gap:6px">' +
+    '<span style="font-size:10px;font-weight:800;color:var(--tx3);text-transform:uppercase;white-space:nowrap">Staff</span>' +
+    '<select id="scStaffFilter" class="ana-sel" onchange="_applyScFilters()" style="min-width:140px">' +
+      '<option value="All">All Staff</option>' + _getStaffOptions() +
+    '</select>' +
+  '</div>' +
+
 '</div>';
 
   html += '<div style="display:flex;gap:8px;margin-bottom:16px;overflow-x:auto">';
