@@ -16240,18 +16240,39 @@ function _renderStoreUI(scores, tasks, userStores, selectedDate) {
   if (!cont) return;
   var active = window._scActiveStore || userStores[0] || 'Bandra';
 
-  var html = '<div style="display:flex;gap:8px;align-items:center;margin-bottom:16px;flex-wrap:wrap">' +
-    '<input type="date" id="scDate" value="' + selectedDate + '" onchange="_vStoreCheck(true, this.value)" style="padding:8px;border-radius:8px;border:1px solid #e2e8f0">' +
-    '<select id="scStatusFilter" onchange="_applyScFilters()" style="padding:8px;border-radius:8px;border:1px solid #e2e8f0">' +
+  // var html = '<div style="display:flex;gap:8px;align-items:center;margin-bottom:16px;flex-wrap:wrap">' +
+  //   '<input type="date" id="scDate" value="' + selectedDate + '" onchange="_vStoreCheck(true, this.value)" style="padding:8px;border-radius:8px;border:1px solid #e2e8f0">' +
+  //   '<select id="scStatusFilter" onchange="_applyScFilters()" style="padding:8px;border-radius:8px;border:1px solid #e2e8f0">' +
+  //     '<option value="All">All Status</option><option value="Done">Done</option><option value="Pending">Pending</option>' +
+  //   '</select>' +
+  //   '<select id="scPhotoFilter" onchange="_applyScFilters()" style="padding:8px;border-radius:8px;border:1px solid #e2e8f0">' +
+  //     '<option value="All">All Photos</option><option value="Yes">Photo Required</option><option value="No">No Photo</option>' +
+  //   '</select>' +
+  //   '<select id="scStaffFilter" onchange="_applyScFilters()" style="padding:8px;border-radius:8px;border:1px solid #e2e8f0">' +
+  //     '<option value="All">All Staff</option>' + _getStaffOptions() +
+  //   '</select>' +
+  // '</div>';
+
+  var html = '<div style="margin-bottom:16px">' +
+  // Date full width
+  '<div style="margin-bottom:10px">' +
+    '<input type="date" id="scDate" value="' + selectedDate + '" onchange="_vStoreCheck(true, this.value)" ' +
+    'style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid #e2e8f0;font-size:14px;background:#fff">' +
+  '</div>' +
+  // Status + Photo side by side
+  '<div style="display:flex;gap:8px;margin-bottom:10px">' +
+    '<select id="scStatusFilter" onchange="_applyScFilters()" style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid #e2e8f0;font-size:14px;background:#fff">' +
       '<option value="All">All Status</option><option value="Done">Done</option><option value="Pending">Pending</option>' +
     '</select>' +
-    '<select id="scPhotoFilter" onchange="_applyScFilters()" style="padding:8px;border-radius:8px;border:1px solid #e2e8f0">' +
+    '<select id="scPhotoFilter" onchange="_applyScFilters()" style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid #e2e8f0;font-size:14px;background:#fff">' +
       '<option value="All">All Photos</option><option value="Yes">Photo Required</option><option value="No">No Photo</option>' +
     '</select>' +
-    '<select id="scStaffFilter" onchange="_applyScFilters()" style="padding:8px;border-radius:8px;border:1px solid #e2e8f0">' +
-      '<option value="All">All Staff</option>' + _getStaffOptions() +
-    '</select>' +
-  '</div>';
+  '</div>' +
+  // Staff full width below
+  '<select id="scStaffFilter" onchange="_applyScFilters()" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid #e2e8f0;font-size:14px;background:#fff">' +
+    '<option value="All">All Staff</option>' + _getStaffOptions() +
+  '</select>' +
+'</div>';
 
   html += '<div style="display:flex;gap:8px;margin-bottom:16px;overflow-x:auto">';
   userStores.forEach(function (s) {
