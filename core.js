@@ -16219,7 +16219,7 @@ function _submitMark(rowId, needPhoto) {
     if (r && r.success) {
       _toast('Done', 'ok');
       _scCache = { tasks: null, date: null, ts: 0 };
-      setTimeout(function () { _vStoreCheck(true); }, 600);
+      setTimeout(function () { _vStoreCheck(true); }, 700);
     } else {
       _toast((r && r.error) || 'Failed', 'err');
     }
