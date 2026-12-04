@@ -16253,19 +16253,24 @@ function _renderStoreUI(scores, tasks, userStores, selectedDate) {
   //   '</select>' +
   // '</div>';
 
-var html = '<div style="margin-bottom:16px">' +
-  '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">' +
-    '<input type="date" id="scDate" value="' + selectedDate + '" onchange="_vStoreCheck(true, this.value)" class="ana-sel" style="min-width:140px">' +
-    '<select id="scStatusFilter" class="ana-sel" onchange="_applyScFilters()" style="min-width:110px">' +
-      '<option value="All">All Status</option><option>Done</option><option>Pending</option>' +
-    '</select>' +
-    '<select id="scPhotoFilter" class="ana-sel" onchange="_applyScFilters()" style="min-width:120px">' +
-      '<option value="All">All Photos</option><option value="Yes">Required</option><option value="No">Not Required</option>' +
-    '</select>' +
-    '<select id="scStaffFilter" class="ana-sel" onchange="_applyScFilters()" style="min-width:150px">' +
-      '<option value="All">All Staff</option>' + _getStaffOptions() +
-    '</select>' +
-  '</div>' +
+var html = '<div style="margin-bottom:16px;display:flex;flex-direction:column;gap:8px">' +
+  '<input type="date" id="scDate" value="' + selectedDate + '" onchange="_vStoreCheck(true, this.value)" ' +
+  'style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid #e2e8f0;font-size:15px;background:#fff;box-sizing:border-box">' +
+
+  '<select id="scStatusFilter" onchange="_applyScFilters()" ' +
+  'style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid #e2e8f0;font-size:15px;background:#fff;box-sizing:border-box">' +
+    '<option value="All">All Status</option><option>Done</option><option>Pending</option>' +
+  '</select>' +
+
+  '<select id="scPhotoFilter" onchange="_applyScFilters()" ' +
+  'style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid #e2e8f0;font-size:15px;background:#fff;box-sizing:border-box">' +
+    '<option value="All">All Photos</option><option value="Yes">Photo Required</option><option value="No">No Photo</option>' +
+  '</select>' +
+
+  '<select id="scStaffFilter" onchange="_applyScFilters()" ' +
+  'style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid #e2e8f0;font-size:15px;background:#fff;box-sizing:border-box">' +
+    '<option value="All">All Staff</option>' + _getStaffOptions() +
+  '</select>' +
 '</div>';
 
   html += '<div style="display:flex;gap:8px;margin-bottom:16px;overflow-x:auto">';
