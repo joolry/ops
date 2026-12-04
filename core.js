@@ -16218,23 +16218,14 @@ function _submitMark(rowId, needPhoto) {
   _gas('markStoreTaskDone', [rowId, b64, remark], function (r) {
     if (r && r.success) {
       _toast('Done', 'ok');
-      _scCache.ts = 0;
-      _vStoreCheck(true);
+      _scCache = { tasks: null, date: null, ts: 0 };
+      setTimeout(function () { _vStoreCheck(true); }, 600);
     } else {
       _toast((r && r.error) || 'Failed', 'err');
-      _vStoreCheck(true);
     }
   }, function (e) {
     _toast(e.message || 'Error', 'err');
-    _vStoreCheck(true);
   });
-
-  // _scCache.ts = 0;
-  // _vStoreCheck(true); // soft refresh
-
-  // Soft refresh — Loading nahi dikhega
-_scCache.ts = 0;
-setTimeout(function () { _vStoreCheck(true); }, 300);
 }
 
 
