@@ -550,6 +550,22 @@ case 'getDoerList': return (snap.doers || []).map(d => ({
       const boot = buildBootData(snap, doer);
       return Object.assign({}, boot, { todayTasks: buildTodayTasks(snap, doer, null), holidays: snap.holidays || [], leaveBalance: buildLeaveBalance(snap, doer) });
     }
+    case 'getStoreChecklist': {
+  const date = args[0] || istToday();
+  const rows = (snap.storeChecklist || []).filter(r => r.date === date);
+  const userStores = String(doer.Store || doer.store || '').split(',').map(s => s.trim()).filter(Boolean);
+  const isMgr = isManager(doer);
+  const myName = String(doer.name || '').toLowerCase();
+  const filtered = rows.filter(r => {
+    if (!isMgr && userStores.length && userStores.indexOf(r.store) === -1) return false;
+    if (!isMgr && r.assignedTo) {
+      const names = String(r.assignedTo).toLowerCase().split(',').map(n => n.trim());
+      if (names.indexOf(myName) === -1) return false;
+    }
+    return true;
+  });
+  return { success: true, date: date, tasks: filtered, userStores: userStores };
+}
     default: return undefined;
   }
 }
