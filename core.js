@@ -16446,7 +16446,6 @@ function _exportDeleg() {
 }
 
 function _hardRefreshApp() {
-  // Clear app caches only (session safe)
   if (typeof _scCache !== 'undefined') {
     _scCache = { scores: null, tasks: null, ts: 0, date: null };
   }
@@ -16455,9 +16454,16 @@ function _hardRefreshApp() {
   }
   try { _lcClear(); } catch (e) {}
 
-  // Force reload with cache bust
-  var url = window.location.origin + window.location.pathname + '?v=' + Date.now();
-  window.location.replace(url);
+  // Clear service worker cache if any
+  if ('caches' in window) {
+    caches.keys().then(function (names) {
+      names.forEach(function (n) { caches.delete(n); });
+    });
+  }
+
+  setTimeout(function () {
+    window.location.reload(true);
+  }, 100);
 }
 
 document.getElementById('refreshBtn').onclick = function () {
