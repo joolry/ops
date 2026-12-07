@@ -244,9 +244,52 @@ function _onLiveDataChange() {
 
 // Hard refresh — clears in-memory _D (forces fresh server fetch on next
 // navigation), shows a spinner, then reloads current view
+// function _forceRefresh() {
+//   var cur = window._curView || 'dash';
+//   // Clear in-memory + localStorage cache (all Checklist SWR keys too)
+//   delete _D.dashStats; delete _D.todayAtt; delete _D.todayTasks;
+//   delete _D.announcements; delete _D.myDelegations; delete _D.myAtt;
+//   delete _D.lastFetch;
+//   delete _D.weekTasks; delete _D._ckWeekKey;
+//   delete _D.teamChecklist; delete _D._ckTeamKey;
+//   delete _D.histLogs; delete _D._ckHistKey;
+//   delete _D._ckTodayKey;
+//   window._tsAllTasks = null;
+//   _D.lastFetch = null;
+//   _lcClear();
+//   try { /* quiet: top bar shows progress */ } catch (e) { }
+//   // 1) Ask server to rebuild SNAPSHOT from sheets (realtime)
+//   // 2) Then reload current view from fresh snap (instant after sync)
+//   _gasX('clientForceSync', [], 45000, function (d) {
+//     if (d && d.dashStats) _D.dashStats = d.dashStats;
+//     if (d && d.todayAtt) _D.todayAtt = d.todayAtt;
+//     if (d && d.announcements) _D.announcements = d.announcements;
+//     if (d && d.myDelegations) _D.myDelegations = d.myDelegations;
+//     if (d && d.todayTasks) {
+//       _D.todayTasks = d.todayTasks;
+//       _D._ckTodayKey = String((_U && _U.emp_code) || '') + '|' + _today();
+//     }
+//     _D.lastFetch = Date.now();
+//     try { _lcSave(); } catch (e2) { }
+//     _loadV(cur);
+//   }, function () {
+//     // Fallback: still reload view (will use whatever snap is available)
+//     _gas('getDashboardStatsFresh', [], function (d) {
+//       if (d) {
+//         if (d.dashStats) _D.dashStats = d.dashStats;
+//         if (d.todayAtt) _D.todayAtt = d.todayAtt;
+//         if (d.announcements) _D.announcements = d.announcements;
+//         if (d.myDelegations) _D.myDelegations = d.myDelegations;
+//         _D.lastFetch = Date.now();
+//       }
+//       _loadV(cur);
+//     }, function () { _loadV(cur); });
+//   });
+// }
 function _forceRefresh() {
   var cur = window._curView || 'dash';
-  // Clear in-memory + localStorage cache (all Checklist SWR keys too)
+
+  // Clear all caches
   delete _D.dashStats; delete _D.todayAtt; delete _D.todayTasks;
   delete _D.announcements; delete _D.myDelegations; delete _D.myAtt;
   delete _D.lastFetch;
@@ -255,37 +298,20 @@ function _forceRefresh() {
   delete _D.histLogs; delete _D._ckHistKey;
   delete _D._ckTodayKey;
   window._tsAllTasks = null;
-  _D.lastFetch = null;
+
+  // Store Checklist cache clear
+  _scCache = { scores: null, tasks: null, ts: 0, date: null };
+
   _lcClear();
-  try { /* quiet: top bar shows progress */ } catch (e) { }
-  // 1) Ask server to rebuild SNAPSHOT from sheets (realtime)
-  // 2) Then reload current view from fresh snap (instant after sync)
-  _gasX('clientForceSync', [], 45000, function (d) {
-    if (d && d.dashStats) _D.dashStats = d.dashStats;
-    if (d && d.todayAtt) _D.todayAtt = d.todayAtt;
-    if (d && d.announcements) _D.announcements = d.announcements;
-    if (d && d.myDelegations) _D.myDelegations = d.myDelegations;
-    if (d && d.todayTasks) {
-      _D.todayTasks = d.todayTasks;
-      _D._ckTodayKey = String((_U && _U.emp_code) || '') + '|' + _today();
-    }
-    _D.lastFetch = Date.now();
-    try { _lcSave(); } catch (e2) { }
+
+  // Force server cache clear + reload
+  _gas('forceRefreshPortalCache', [], function () {
     _loadV(cur);
   }, function () {
-    // Fallback: still reload view (will use whatever snap is available)
-    _gas('getDashboardStatsFresh', [], function (d) {
-      if (d) {
-        if (d.dashStats) _D.dashStats = d.dashStats;
-        if (d.todayAtt) _D.todayAtt = d.todayAtt;
-        if (d.announcements) _D.announcements = d.announcements;
-        if (d.myDelegations) _D.myDelegations = d.myDelegations;
-        _D.lastFetch = Date.now();
-      }
-      _loadV(cur);
-    }, function () { _loadV(cur); });
+    _loadV(cur);
   });
 }
+
 // Cache control: auto-disabled on desktop (>1024px), user can override
 var _cacheOk = (function () {
   try {
@@ -16418,4 +16444,22 @@ function _exportDeleg() {
     _toast('Export failed: ' + (e.message || ''), 'err');
   });
 }
+
+function _hardRefreshApp() {
+  // Clear app caches only (session safe)
+  if (typeof _scCache !== 'undefined') {
+    _scCache = { scores: null, tasks: null, ts: 0, date: null };
+  }
+  if (typeof _D !== 'undefined') {
+    Object.keys(_D).forEach(function (k) { delete _D[k]; });
+  }
+  try { _lcClear(); } catch (e) {}
+
+  // Force reload with cache bust
+  var url = window.location.origin + window.location.pathname + '?v=' + Date.now();
+  window.location.replace(url);
+}
+
+
+
 
