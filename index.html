@@ -300,14 +300,15 @@
             <i class="fas fa-moon" id="darkIco"></i>
           </button>
           <!-- Refresh current view -->
-          <button class="ico-btn" onclick="_hardRefreshApp()" title="Refresh page">
-            <i class="fas fa-rotate-right"></i>
-          </button>
-          <!-- Manager: clear GAS cache + force Firebase snapshot -->
-          <button class="ico-btn" id="tbCacheBtn" onclick="_forcePortalCacheClear()"
-            title="Clear cache & load latest data" style="display:none">
-            <i class="fas fa-rotate" id="tbCacheIco"></i>
-          </button>
+<!-- Refresh current view -->
+<button class="ico-btn" onclick="_forceRefresh()" title="Refresh page">
+  <i class="fas fa-rotate-right"></i>
+</button>
+<!-- Manager: clear GAS cache + force Firebase snapshot -->
+<button class="ico-btn" id="tbCacheBtn" onclick="_hardRefreshApp()"
+  title="Clear cache & load latest" style="display:none">
+  <i class="fas fa-rotate" id="tbCacheIco"></i>
+</button>
         </div>
       </header>
 
