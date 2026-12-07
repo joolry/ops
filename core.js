@@ -16464,5 +16464,12 @@ document.getElementById('refreshBtn').onclick = function () {
   _scCache = { scores: null, tasks: null, ts: 0, date: null };
   _forceRefresh();
 };
-
+(function () {
+  var btn = document.getElementById('refreshBtn');
+  if (btn) {
+    btn.onclick = function () {
+      _hardRefreshApp();
+    };
+  }
+})();
 
