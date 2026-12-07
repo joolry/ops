@@ -16460,6 +16460,9 @@ function _hardRefreshApp() {
   window.location.replace(url);
 }
 
-
+document.getElementById('refreshBtn').onclick = function () {
+  _scCache = { scores: null, tasks: null, ts: 0, date: null };
+  _forceRefresh();
+};
 
 
