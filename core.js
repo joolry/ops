@@ -16327,11 +16327,13 @@ function _applyScFilters() {
   var tasks = (_scCache.tasks || []).filter(function (t) {
     if (status !== 'All' && String(t.Status) !== status) return false;
     if (photo !== 'All' && String(t['Photo Required'] || 'No') !== photo) return false;
-    if (staff !== 'All') {
-      var assigned = String(t['Assigned To'] || '');
-      var doneBy = String(t['Completed By Name'] || '');
-      if (assigned.indexOf(staff) === -1 && doneBy.indexOf(staff) === -1) return false;
-    }
+if (staff !== 'All') {
+  var assigned = String(t['Assigned To'] || '').toLowerCase();
+  var doneBy = String(t['Completed By Name'] || '').toLowerCase();
+  var staffLow = staff.toLowerCase();
+  var names = assigned.split(/[,\/]/).map(function(n){ return n.trim(); });
+  if (names.indexOf(staffLow) === -1 && doneBy.indexOf(staffLow) === -1) return false;
+}
     return true;
   });
   var active = window._scActiveStore || _getUserStores()[0];
